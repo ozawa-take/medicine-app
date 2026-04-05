@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  email           String           @unique
+  password        String
+  medicines       Medicine[]
+  medicationLogs  MedicationLog[]
+  appointments    Appointment[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Medicine {
+  id              String           @id @default(cuid())
+  userId          String
+  name            String
+  timing          String
+  dosage          String
+  note            String?
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  medicationLogs  MedicationLog[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model MedicationLog {
+  id          String    @id @default(cuid())
+  userId      String
+  medicineId  String
+  date        DateTime
+  status      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  medicine    Medicine  @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Appointment {
+  id               String   @id @default(cuid())
+  userId           String
+  hospitalName     String
+  department       String?
+  appointmentDate  DateTime
+  note             String?
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
